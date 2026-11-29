@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>José Luis & Elizabeth - Nuestra Boda</title>
+    <!-- Fuentes elegantes, Fleur De Leah, Keira y Soberba Serif desde Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Fleur+De+Leah&family=Keira&family=Soberba+Serif:wght@400;600&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-vino: #581825;
+            --color-vino-claro: #782837;
+            --color-blanco: #ffffff;
+            --color-gris-texto: #4a4a4a;
+            --color-dorado: #b89753;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #2b2b2b;
+            color: var(--color-gris-texto);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Contenedor principal ajustado al contenido sin excedentes ni cortes */
+        .invitation-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #fcfbfa;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 8px solid var(--color-vino);
+            border-radius: 20px;
+            scrollbar-width: none;
+        }
+
+        .invitation-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Wrapper interno para que las capas de fondo no excedan el final de la invitación */
+        .invitation-content {
+            position: relative;
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           CAPAS DE FONDO: MISMO GROSOR Y ESCALA UNIFORME (SIN EXPANSIÓN NI CORTES)
+           ========================================================================== */
+        .bg-fondo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 320px;
+            background-image: url('fondo.png');
+            background-size: 100% auto;
+            background-repeat: no-repeat;
+            background-position: top center;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-fondo2 {
+            position: absolute;
+            top: 320px;
+            left: 0;
+            width: 100%;
+            bottom: 0;
+            background-image: url('fondo2.png');
+            background-size: 100% auto;
+            background-repeat: repeat-y;
+            background-position: top center;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .bg-fondo2-2 {
+            display: none;
+        }
+
+        /* --- CAPA DEL SOBRE Y ANIMACIÓN (Intactas) --- */
+        .envelope-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+            display: flex;
+            pointer-events: auto;
+            transition: opacity 0.8s ease 0.6s, visibility 0s 1.4s;
+        }
+
+        .envelope-overlay.open {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .flap {
+            width: 50%;
+            height: 100%;
+            background-size: 200% 100%;
+            background-repeat: no-repeat;
+            position: relative;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .flap-left {
+            background-image: url('sobre-iz.png');
+            background-position: left center;
+            transform-origin: left center;
+            box-shadow: inset -18px 0 30px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        .flap-right {
+            background-image: url('sobre-der.png');
+            background-position: right center;
+            transform-origin: right center;
+        }
+
+        .envelope-overlay.open .flap-left {
+            transform: translateX(-100%);
+        }
+
+        .envelope-overlay.open .flap-right {
+            transform: translateX(100%);
+        }
+
+        .wax-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85px;
+            height: 85px;
+            background-color: var(--color-vino);
+            border: 3px solid #d4af37;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 1001;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+        }
+
+        .wax-seal span {
+            color: #d4af37;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .wax-seal:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4);
+        }
+
+        .envelope-overlay.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.2);
+            pointer-events: none;
+        }
+
+        /* --- CONTENIDO GENERAL CENTRADO (SIN ESPACIOS VACÍOS EXCESIVOS) --- */
+        .slide {
+            padding: 28px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: transparent;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--color-vino);
+            text-align: center;
+        }
+
+        .names {
+            font-family: 'Fleur De Leah', cursive;
+            font-size: 50px;
+            font-weight: 400;
+            color: var(--color-vino);
+            margin: 5px 0 12px 0;
+            line-height: 1.1;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--color-vino-claro);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .nos-casamos-bajada {
+            margin-top: 22px;
+        }
+
+        /* --- BLOQUE DE HORA, "FALTAN:", TEMPORIZADOR Y ras.png --- */
+        .countdown-block {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .countdown-foreground {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .faltan-dorado {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--color-dorado);
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        p {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #555;
+            text-align: center;
+        }
+
+        /* --- FECHA Y TEMPORIZADOR CON FUENTE ANTERIOR --- */
+        .date-display {
+            font-family: 'Soberba Serif', 'Cormorant Garamond', serif;
+            font-size: 46px;
+            color: var(--color-vino);
+            letter-spacing: 4px;
+            margin: 12px 0 8px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .date-separator {
+            color: var(--color-dorado);
+            font-size: 34px;
+        }
+
+        .time-display {
+            font-family: 'Keira', 'Cormorant Garamond', serif;
+            font-size: 21px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--color-vino);
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .countdown-style {
+            font-family: 'Soberba Serif', 'Cormorant Garamond', serif;
+            font-size: 40px;
+            color: var(--color-dorado);
+            letter-spacing: 4px;
+            margin: 10px 0 5px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .countdown-style .date-separator {
+            font-size: 24px;
+        }
+
+        .countdown-labels {
+            font-family: 'Soberba Serif', 'Cormorant Garamond', serif;
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--color-dorado);
+            font-weight: 600;
+        }
+
+        /* --- AJUSTES DE TAMAÑO Y POSICIÓN DE ras.png (DETRÁS DE LA HORA Y EL TEMPORIZADOR) --- */
+        .ras-image {
+            --ras-tamano: 380px;       /* Modifica el ancho/tamaño de ras.png */
+            --ras-arriba-abajo: -150px; /* Valores negativos suben, positivos bajan */
+            --ras-margen-sup: 6px;     /* Separación respecto al bloque */
+
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+            width: 100%;
+            max-width: var(--ras-tamano);
+            height: auto;
+            display: block;
+            margin: var(--ras-margen-sup) auto -152px auto;
+            transform: translateY(var(--ras-arriba-abajo));
+        }
+
+        /* --- ITINERARIO COMPACTO CON LÍNEA CENTRAL DORADA MÁS GRUESA Y PARTES MÁS CERCAS --- */
+        .itinerary-timeline {
+            position: relative;
+            width: 100%;
+            max-width: 325px;
+            margin: 8px auto 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        /* Línea vertical central color dorado un poco más gruesa */
+        .itinerary-timeline::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            bottom: 22px;
+            left: 50%;
+            width: 3px;
+            background-color: var(--color-dorado);
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .itinerary-row {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 22px 1fr;
+            align-items: center;
+            min-height: 64px;
+            margin-top: -6px;
+            z-index: 2;
+        }
+
+        .itinerary-row:first-child {
+            margin-top: 0;
+        }
+
+        .itinerary-node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            padding: 0 6px;
+        }
+
+        /* Estilo base para todas las imágenes del itinerario */
+        .itinerary-img {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+
+            width: var(--img-tamano);
+            height: var(--img-tamano);
+            object-fit: contain;
+            display: block;
+            flex-shrink: 0;
+            transform: translateY(var(--img-arriba-abajo));
+        }
+
+        /* Controles individuales para cada imagen del itinerario */
+        .img-recepcion {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-cena {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-brindis {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-baile {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-pastel {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-regalos {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .img-ramo {
+            --img-tamano: 80px;
+            --img-arriba-abajo: 0px;
+        }
+
+        .itinerary-label {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--color-vino);
+            line-height: 1.05;
+        }
+
+        .itinerary-dot-wrap {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .itinerary-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--color-dorado);
+            border: 2px solid #fcfbfa;
+        }
+
+        .itinerary-empty {
+            height: 1px;
+        }
+
+        /* --- MAPA MÁS GRANDE Y BOTÓN --- */
+        .map-preview {
+            width: 100%;
+            max-width: 280px;
+            height: 175px;
+            border-radius: 8px;
+            border: 2px solid var(--color-vino);
+            margin: 8px auto;
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-vino {
+            background-color: var(--color-vino);
+            color: var(--color-blanco);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-decoration: none;
+            font-size: 11px;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .btn-vino:hover {
+            background-color: var(--color-vino-claro);
+        }
+
+        /* Imagen de boda grande, centrada y sin marcos */
+        .boda-image-container {
+            width: 100%;
+            max-width: 280px;
+            margin: 10px auto;
+        }
+
+        .boda-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* --- AJUSTES DE TAMAÑO Y POSICIÓN PARA so.png --- */
+        .so-image-container {
+            --so-tamano: 340px;      /* Ancho/tamaño de so.png */
+            --so-arriba-abajo: 0px;  /* Valores negativos suben, positivos bajan */
+            --so-margen-sup: 14px;   /* Separación superior */
+
+            width: 100%;
+            max-width: var(--so-tamano);
+            margin: var(--so-margen-sup) auto -14px auto;
+            transform: translateY(var(--so-arriba-abajo));
+            display: block;
+        }
+
+        .so-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* --- AJUSTES DE TAMAÑO Y POSICIÓN PARA col.png --- */
+        .col-image-container {
+            --col-tamano: 330px;     /* Ancho/tamaño de col.png */
+            --col-arriba-abajo: 0px; /* Valores negativos suben, positivos bajan */
+            --col-margen-sup: 0px;   /* Separación superior */
+
+            width: 100%;
+            max-width: var(--col-tamano);
+            margin: var(--col-margen-sup) auto 0 auto;
+            transform: translateY(var(--col-arriba-abajo));
+            display: block;
+        }
+
+        .col-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" src="par de anillos.mp4" loop preload="auto"></audio>
+
+    <div class="invitation-container">
+
+        <!-- ANIMACIÓN DEL SOBRE Y SELLO DE CERA -->
+        <div class="envelope-overlay" id="envelopeOverlay">
+            <div class="flap flap-left"></div>
+            <div class="flap flap-right"></div>
+            <div class="wax-seal" onclick="openEnvelope()">
+                <span>Abrir</span>
+            </div>
+        </div>
+
+        <div class="invitation-content">
+            <!-- CAPAS DE FONDO -->
+            <div class="bg-fondo"></div>
+            <div class="bg-fondo2"></div>
+            <div class="bg-fondo2-2"></div>
+
+            <!-- SLIDE 1: PORTADA -->
+            <div class="slide">
+                <p class="subtitle nos-casamos-bajada">Nos casamos</p>
+                <h1 class="names">José Luis <br>&<br> Elizabet</h1>
+                
+                <div class="boda-image-container">
+                    <img src="boda.png" alt="José Luis y Elizabet">
+                </div>
+
+                <p style="margin-top: 8px;">Con la bendición de nuestras familias, tenemos el honor de invitarle a nuestra boda.</p>
+                <div style="margin-top: 15px; font-style: italic; color: var(--color-vino);">
+                    Desliza hacia abajo ↓
+                </div>
+            </div>
+
+            <!-- SLIDE 2: FECHA Y TEMPORIZADOR -->
+            <div class="slide" style="padding-bottom: 12px;">
+                <p class="subtitle">Fecha Especial</p>
+                <h2>El Gran Día</h2>
+                
+                <div style="margin: 12px 0 8px 0;">
+                    <div class="date-display">
+                        <span>26</span><span class="date-separator">·</span><span>12</span><span class="date-separator">·</span><span>26</span>
+                    </div>
+                </div>
+
+                <div class="countdown-block">
+                    <div class="countdown-foreground">
+                        <div class="time-display">17:00 Horas</div>
+                        <p class="faltan-dorado" style="margin-top: 18px;">FALTAN:</p>
+                        <div class="countdown-style">
+                            <span id="days">00</span><span class="date-separator">·</span><span id="hours">00</span><span class="date-separator">·</span><span id="minutes">00</span><span class="date-separator">·</span><span id="seconds">00</span>
+                        </div>
+                        <div class="countdown-labels">
+                            <span>DÍAS</span><span>HORAS</span><span>MIN.</span><span>SEG.</span>
+                        </div>
+                    </div>
+                    <img src="ras.png" alt="Decoración" class="ras-image">
+                </div>
+            </div>
+
+            <!-- SLIDE 3: UBICACIÓN (SUBIDO DE POSICIÓN, SIN HUECOS VACÍOS) -->
+            <div class="slide" style="padding-top: 12px; padding-bottom: 4px;">
+                <p class="subtitle">¿Dónde?</p>
+                <h2 style="margin-bottom: 4px;">Ubicación</h2>
+                <div style="margin: 4px 0 8px 0;">
+                    <h3 style="margin-bottom: 2px; font-size: 18px;">Recepción</h3>
+                    <p style="font-size: 12px; font-weight: 500;">Pascual Ortíz Rubio 83, Congreso</p>
+                    <p style="font-size: 11px; margin-bottom: 6px;">96344 Minatitlán, Ver.</p>
+                    <div class="map-preview" style="background-image: url('mapa.png');"></div>
+                </div>
+                <a href="https://maps.app.goo.gl/sS32Pq2YxXAR9xeu5" target="_blank" class="btn-vino">Cómo llegar</a>
+                
+                <!-- IMAGEN so.png CON CONTROLES DE TAMAÑO Y POSICIÓN -->
+                <div class="so-image-container">
+                    <img src="so.png" alt="Detalles de ceremonia">
+                </div>
+            </div>
+
+            <!-- SLIDE 4: ITINERARIO COMPACTO -->
+            <div class="slide" style="padding-top: 8px; padding-bottom: 12px;">
+                <p class="subtitle">Programa</p>
+                <h2>Itinerario</h2>
+                
+                <div class="itinerary-timeline">
+                    <!-- 1. Recepción -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-node">
+                            <img src="recepcion.png" alt="Recepción" class="itinerary-img img-recepcion">
+                            <span class="itinerary-label">Recepción</span>
+                        </div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-empty"></div>
+                    </div>
+
+                    <!-- 2. Cena -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-empty"></div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-node">
+                            <img src="cena.png" alt="Cena" class="itinerary-img img-cena">
+                            <span class="itinerary-label">Cena</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Brindis -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-node">
+                            <img src="brindis.png" alt="Brindis" class="itinerary-img img-brindis">
+                            <span class="itinerary-label">Brindis</span>
+                        </div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-empty"></div>
+                    </div>
+
+                    <!-- 4. Baile de los novios -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-empty"></div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-node">
+                            <img src="baile novios.png" alt="Baile de los novios" class="itinerary-img img-baile">
+                            <span class="itinerary-label">Baile de los novios</span>
+                        </div>
+                    </div>
+
+                    <!-- 5. Pastel -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-node">
+                            <img src="pastel.png" alt="Pastel" class="itinerary-img img-pastel">
+                            <span class="itinerary-label">Pastel</span>
+                        </div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-empty"></div>
+                    </div>
+
+                    <!-- 6. Regalos -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-empty"></div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-node">
+                            <img src="regalos.png" alt="Regalos" class="itinerary-img img-regalos">
+                            <span class="itinerary-label">Regalos</span>
+                        </div>
+                    </div>
+
+                    <!-- 7. Lanzamiento de ramo -->
+                    <div class="itinerary-row">
+                        <div class="itinerary-node">
+                            <img src="ramo.png" alt="Lanzamiento de ramo" class="itinerary-img img-ramo">
+                            <span class="itinerary-label">Lanzamiento de ramo</span>
+                        </div>
+                        <div class="itinerary-dot-wrap"><span class="itinerary-dot"></span></div>
+                        <div class="itinerary-empty"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: SECCIÓN CON col.png -->
+            <div class="slide" style="padding-top: 12px;">
+                <div class="col-image-container">
+                    <img src="col.png" alt="Colores y detalles">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const bgMusic = document.getElementById('bgMusic');
+
+        function playMusic() {
+            if (!bgMusic) return;
+            const playPromise = bgMusic.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {});
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            playMusic();
+        });
+
+        document.getElementById('envelopeOverlay').addEventListener('pointerdown', () => {
+            playMusic();
+        }, { once: true });
+
+        function openEnvelope() {
+            playMusic();
+            document.getElementById('envelopeOverlay').classList.add('open');
+        }
+
+        // Fecha objetivo exacta: 26 de diciembre de 2026 a las 18:00:00
+        const targetDate = new Date("2026-12-26T17:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            if (difference > 0) {
+                document.getElementById("days").innerText = Math.floor(difference / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+                document.getElementById("hours").innerText = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+                document.getElementById("minutes").innerText = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+                document.getElementById("seconds").innerText = Math.floor((difference % (1000 * 60)) / 1000).toString().padStart(2, '0');
+            } else {
+                document.getElementById("days").innerText = "00";
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("minutes").innerText = "00";
+                document.getElementById("seconds").innerText = "00";
+            }
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
